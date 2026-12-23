@@ -1,4 +1,4 @@
-package repository.equipment;
+package lv.elker.web.repository.equipment;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;

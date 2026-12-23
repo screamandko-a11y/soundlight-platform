@@ -1,4 +1,4 @@
-package repository.equipment;
+package lv.elker.web.repository.equipment;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
