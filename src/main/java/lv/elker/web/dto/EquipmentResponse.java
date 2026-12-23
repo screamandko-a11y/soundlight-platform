@@ -1,4 +1,4 @@
-package dto;
+package lv.elker.web.dto;
 
 import lombok.Getter;
 
