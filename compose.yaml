@@ -1,0 +1,14 @@
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_DB: elker
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - web_data:/var/lib/postgresql/data
+
+volumes:
+  web_data:
