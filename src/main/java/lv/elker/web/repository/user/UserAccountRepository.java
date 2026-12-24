@@ -1,4 +1,4 @@
-package lv.elker.web.repository.equipment.user;
+package lv.elker.web.repository.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

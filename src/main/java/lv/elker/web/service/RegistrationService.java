@@ -1,7 +1,7 @@
 package lv.elker.web.service;
 
-import lv.elker.web.repository.equipment.user.UserAccount;
-import lv.elker.web.repository.equipment.user.UserAccountRepository;
+import lv.elker.web.repository.user.UserAccount;
+import lv.elker.web.repository.user.UserAccountRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.Locale;
