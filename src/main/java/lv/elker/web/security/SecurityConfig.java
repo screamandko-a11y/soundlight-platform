@@ -21,14 +21,14 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.GET, "/api/equipment").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/equipment", "/api/equipment/{id}", "/equipment").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/register").permitAll()
                         .anyRequest().authenticated()
                 )
-                .formLogin(Customizer.withDefaults())
-                .formLogin(form -> form.defaultSuccessUrl("/api/equipment"))
+                .formLogin(form -> form.defaultSuccessUrl("/equipment"))
                 .build();
     }
+
 }

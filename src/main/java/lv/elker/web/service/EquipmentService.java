@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EquipmentService {
@@ -18,6 +19,13 @@ public class EquipmentService {
 
     public EquipmentService(EquipmentRepository equipmentRepository) {
         this.equipmentRepository = equipmentRepository;
+    }
+
+
+    @Transactional(readOnly = true)
+    public Optional<EquipmentResponse> findEquipmentById(Long id) {
+        return equipmentRepository.findByIdAndActiveTrue(id)
+                .map(this::toResponse);
     }
 
     @Transactional(readOnly = true)

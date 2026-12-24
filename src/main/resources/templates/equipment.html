@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Elker Equipment</title>
+</head>
+<body>
+<main>
+    <h1>Equipment</h1>
+
+    <p th:if="${#lists.isEmpty(equipmentItems)}">No equipment to display.</p>
+
+    <ul>
+        <li th:each="item : ${equipmentItems}">
+            <h2 th:text="${item.name}">Equipment name</h2>
+            <p th:text="${item.category.name}">Category</p>
+            <p th:if="${item.dailyRate != null}"
+               th:text="|${item.dailyRate} ${item.currency} per day|">Daily price</p>
+            <p th:if="${item.dailyRate == null}">Contact us for pricing</p>
+        </li>
+    </ul>
+</main>
+</body>
+</html>
