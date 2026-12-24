@@ -15,4 +15,7 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
 
     @EntityGraph(attributePaths = "category")
     Optional<Equipment> findByIdAndActiveTrue(Long id);
+
+    @EntityGraph(attributePaths = "category")
+    List<Equipment> findAllByActiveTrueAndCategory_IdOrderByIdAsc(Long categoryId);
 }

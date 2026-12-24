@@ -28,12 +28,21 @@ public class EquipmentService {
                 .map(this::toResponse);
     }
 
+
     @Transactional(readOnly = true)
-    public List<EquipmentResponse> listEquipment() {
-        return equipmentRepository.findAllByActiveTrueOrderByIdAsc()
-                .stream()
+    public List<EquipmentResponse> listEquipment(Long categoryId) {
+        List<Equipment> items = categoryId == null
+                ? equipmentRepository.findAllByActiveTrueOrderByIdAsc()
+                : equipmentRepository.findAllByActiveTrueAndCategory_IdOrderByIdAsc(categoryId);
+
+        return items.stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<EquipmentResponse> listEquipment() {
+        return listEquipment(null);
     }
 
     private EquipmentResponse toResponse(Equipment equipment) {
