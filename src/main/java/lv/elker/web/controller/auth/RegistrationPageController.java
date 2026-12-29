@@ -2,8 +2,8 @@ package lv.elker.web.controller.auth;
 
 import jakarta.validation.Valid;
 import lv.elker.web.dto.RegistrationRequest;
+import lv.elker.web.service.DuplicateEmailException;
 import lv.elker.web.service.RegistrationService;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -39,8 +39,8 @@ public class RegistrationPageController {
 
         try {
             registrationService.register(request.getEmail(), request.getPassword());
-        } catch (DataIntegrityViolationException exception) {
-            errors.reject("registration.failed", "We couldn't create the account. Check your email and try again.");
+        } catch (DuplicateEmailException exception) {
+            errors.rejectValue("email", "registration.duplicateEmail", exception.getMessage());
             return "register";
         }
 

@@ -249,13 +249,18 @@ Verified on 29 December 2026 with a temporary PostgreSQL database. The packaged 
 
 ### Phase 4 — Accounts, registration, sessions and roles (original estimate: 15–25 hours)
 
-- [ ] Reuse existing users migration, registration service, REST registration controller, Thymeleaf registration page and `UserDetailsService`.
-- [ ] Implement a complete session login/logout flow and current-user endpoint. Record the actual login request format and CSRF requirements in OpenAPI.
-- [ ] Keep public registration restricted to `CUSTOMER`; provision `ADMIN` separately. Never accept role or ownership claims from public forms.
-- [ ] Verify `POST /register` with Thymeleaf CSRF token and `POST /api/auth/register` with the proper JSON CSRF token handling.
-- [ ] Handle duplicate emails consistently for REST (e.g. `409 Conflict`) and Thymeleaf; avoid unhandled server errors.
-- [ ] Require sign-in for customer history and ADMIN for staff routes. Enforce object ownership on the backend.
-- [ ] Add tests for registration, duplicate emails, password hashing, CSRF, login/logout, anonymous requests, and role checks.
+- [x] Reuse existing users migration, registration service, REST registration controller, Thymeleaf registration page and `UserDetailsService`.
+- [x] Return the signed-in user's ID, email and role at `GET /api/me`. Return `401` for guests.
+- [x] Support browser form login/logout and session-based JSON login at `POST /api/auth/login`, with `POST /api/auth/logout` to end the session.
+- [x] Expose `GET /api/auth/csrf` and refresh the token after login and logout. See [README.md](README.md#accounts-and-sessions) for the request sequence.
+- [ ] Record the login request format, session cookie and CSRF requirements in OpenAPI.
+- [x] Keep public registration restricted to `CUSTOMER`. Ignore any role submitted by the client.
+- [ ] Provision `ADMIN` accounts separately from public registration.
+- [x] Verify `POST /register` with the Thymeleaf CSRF token and `POST /api/auth/register` with the session cookie and `X-CSRF-TOKEN` header.
+- [x] Validate registration input and handle duplicate emails consistently with `409 Conflict` for REST and an email error on the Thymeleaf form.
+- [x] Require `ADMIN` on `/api/admin/**` and `/admin/**`. Verify staff API access with a test-only endpoint.
+- [ ] Require sign-in for customer history and enforce ownership when implementing rental requests.
+- [x] Test registration, duplicate emails, password hashing, CSRF, login/logout, session expiry, anonymous requests and role checks.
 
 **Pass when:** a guest can browse, users can register/login/logout, a customer cannot access ADMIN operations or another customer's data, and JSON CSRF behavior is documented and tested.
 

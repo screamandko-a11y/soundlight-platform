@@ -19,6 +19,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -26,7 +28,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -76,7 +77,19 @@ public class EquipmentControllerTest {
         when(equipmentService.findEquipmentById(999999L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/equipment/999999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value("Equipment not found."));
+    }
+
+    @Test
+    void unexpectedErrorDoesNotExposeInternalDetails() throws Exception {
+        when(equipmentService.listEquipment(null)).thenThrow(new IllegalStateException("internal details"));
+
+        mockMvc.perform(get("/api/equipment"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(content().string(not(containsString("internal details"))));
     }
 
     @ParameterizedTest
@@ -89,8 +102,8 @@ public class EquipmentControllerTest {
     void guestCannotChangeEquipment(String method, String path) throws Exception {
         // A valid token lets us check the access rule instead of failing at the CSRF filter.
         mockMvc.perform(request(HttpMethod.valueOf(method), path).with(csrf()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
     }
 
 }

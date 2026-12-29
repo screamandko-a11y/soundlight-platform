@@ -13,16 +13,20 @@ import java.nio.charset.StandardCharsets;
 @Setter
 public class RegistrationRequest {
 
-    @NotBlank
-    @Email
-    @Size(max = 254)
+    @NotBlank(message = "Enter your email address.")
+    @Email(message = "Enter a valid email address.")
+    @Size(max = 254, message = "Email must be at most 254 characters.")
     private String email;
 
-    @NotBlank
-    @Size(min = 8, max = 254)
+    @NotBlank(message = "Enter a password.")
+    @Size(min = 8, message = "Password must be at least 8 characters.")
     private String password;
 
-    @AssertTrue(message = "Password must fit within 72 bytes")
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim();
+    }
+
+    @AssertTrue(message = "Password must fit within 72 bytes.")
     public boolean isPasswordWithinBcryptLimit() {
         return password == null
                 || password.getBytes(StandardCharsets.UTF_8).length <= 72;

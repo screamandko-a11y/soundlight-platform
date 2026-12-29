@@ -6,15 +6,11 @@ import lv.elker.web.service.RegistrationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -27,19 +23,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Import(TestDatabase.class)
 @AutoConfigureMockMvc
 @Sql(scripts = "/catalog.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 class EquipmentCatalogIntegrationTest {
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class TestDatabase {
-        @Bean
-        @ServiceConnection
-        PostgreSQLContainer postgres() {
-            return new PostgreSQLContainer(DockerImageName.parse("pgvector/pgvector:1.0.0-pg17")
-                    .asCompatibleSubstituteFor("postgres"));
-        }
-    }
 
     @Autowired
     private EquipmentRepository repository;
