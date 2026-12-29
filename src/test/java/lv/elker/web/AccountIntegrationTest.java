@@ -125,6 +125,31 @@ class AccountIntegrationTest {
     }
 
     @Test
+    void registrationAcceptsEightCharacterPassword() throws Exception {
+        mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"eight@example.test","password":"Abcd1234"}
+                                """))
+                .andExpect(status().isCreated());
+
+        assertThat(accounts.findByEmailIgnoreCase("eight@example.test")).isPresent();
+    }
+
+    @Test
+    void registrationRejectsSevenCharacterPassword() throws Exception {
+        mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"seven@example.test","password":"Abcd123"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value("Password must be at least 8 characters."));
+
+        assertThat(accounts.findByEmailIgnoreCase("seven@example.test")).isEmpty();
+    }
+
+    @Test
     void formExplainsThePasswordByteLimit() throws Exception {
         mockMvc.perform(post("/register").with(csrf())
                         .param("email", "limit@example.test").param("password", "ā".repeat(37)))
