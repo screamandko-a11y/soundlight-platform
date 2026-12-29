@@ -18,7 +18,7 @@ The Maven build targets Java 17. These setup steps use IntelliJ IDEA and Docker 
 
 ## Browser pages
 
-Open `http://127.0.0.1:8080` with one of these paths.
+Open `http://localhost:8080` with one of these paths.
 
 - `/equipment` shows the public catalog.
 - `/register` creates a customer account.
@@ -26,6 +26,8 @@ Open `http://127.0.0.1:8080` with one of these paths.
 - `/logout` opens the sign-out confirmation page.
 
 ## Equipment API
+
+The [OpenAPI document](docs/api.yaml) covers all seven equipment and account endpoints, including request fields, response examples and error codes.
 
 - `GET /api/equipment` lists active equipment as JSON.
 - `GET /api/equipment?categoryId=1` lists active equipment in category `1`.
@@ -43,7 +45,7 @@ The browser pages and API share a Spring Security session. Use one host througho
 | `GET /api/me` | Signed-in session | `200` with `id`, `email` and `role` |
 | `POST /api/auth/logout` | Signed-in session, no body | `204` ends the session and clears the cookie |
 
-1. Get a CSRF token. Send the returned token in the header named by `headerName` (currently `X-CSRF-TOKEN`) on every POST. Set `Content-Type: application/json` when sending JSON.
+1. Call `GET /api/auth/csrf` and keep the session cookie. Send the returned token in the header named by `headerName` (currently `X-CSRF-TOKEN`) on every API POST. Set `Content-Type: application/json` when sending JSON.
 2. Register if needed, then log in. Get a fresh CSRF token after login and after logout before sending another POST.
 3. Use `GET /api/me` to check the session. A guest or an expired session gets `401`. API requests never redirect to the login page. The browser login form still submits `username` and `password` to `POST /login`.
 

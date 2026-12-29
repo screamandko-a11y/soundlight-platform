@@ -253,7 +253,7 @@ Verified on 29 December 2026 with a temporary PostgreSQL database. The packaged 
 - [x] Return the signed-in user's ID, email and role at `GET /api/me`. Return `401` for guests.
 - [x] Support browser form login/logout and session-based JSON login at `POST /api/auth/login`, with `POST /api/auth/logout` to end the session.
 - [x] Expose `GET /api/auth/csrf` and refresh the token after login and logout. See [README.md](README.md#accounts-and-sessions) for the request sequence.
-- [ ] Record the login request format, session cookie and CSRF requirements in OpenAPI.
+- [x] Record the login request format, session cookie and CSRF requirements in [OpenAPI](docs/api.yaml).
 - [x] Keep public registration restricted to `CUSTOMER`. Ignore any role submitted by the client.
 - [ ] Provision `ADMIN` accounts separately from public registration.
 - [x] Verify `POST /register` with the Thymeleaf CSRF token and `POST /api/auth/register` with the session cookie and `X-CSRF-TOKEN` header.
@@ -416,11 +416,11 @@ These routes are a **target contract**, not an assertion that they all exist tod
 |---|---|---|
 | `GET /api/equipment` | Public | List active products and filter by category |
 | `GET /api/equipment/{id}` | Public | Get one active product |
-| `POST /api/auth/register` | Public + CSRF as configured | Create customer account |
-| `POST /api/auth/login` | Public + CSRF as configured | Start a session **only after implementing and testing this specific contract** |
-| `POST /api/auth/logout` | Authenticated + CSRF | End a session (if custom route is chosen) |
+| `POST /api/auth/register` | Public + CSRF | Create a customer account |
+| `POST /api/auth/login` | Public + CSRF | Sign in with a JSON email and password and renew the session ID |
+| `POST /api/auth/logout` | Authenticated + CSRF | End the session and clear the session cookie |
 | `GET /api/me` | Authenticated | Get current profile |
-| `GET /api/auth/csrf` | Public/session policy | Provide SPA CSRF mechanism if this contract is selected |
+| `GET /api/auth/csrf` | Public | Get the CSRF token and header name for the current session |
 | `POST /api/estimates` | Public | Calculate the current estimate |
 | `POST /api/requests` | Public | Submit a reviewed request |
 | `GET /api/me/requests` | Authenticated | List own requests |

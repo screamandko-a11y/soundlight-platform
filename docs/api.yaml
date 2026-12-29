@@ -1,0 +1,444 @@
+
+openapi: 3.0.3
+
+info:
+  title: Elker Equipment Rental API
+  description: >
+    Browse rental equipment and manage customer sessions. Before the first POST,
+    call GET /api/auth/csrf. Keep the cookie and send the token with the same session.
+    Use one host throughout the session.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /api/equipment:
+    get:
+      tags:
+        - Equipment
+      summary: Get equipment list
+      description: Returns active equipment with optional category filtering.
+      operationId: listEquipment
+
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          description: Filter equipment by category ID.
+          schema:
+            type: integer
+            format: int64
+
+      responses:
+        '200':
+          description: Equipment returned successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EquipmentResponse'
+
+        '400':
+          description: Invalid category ID format.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/equipment/{id}:
+    get:
+      tags:
+        - Equipment
+      summary: Get equipment by ID
+      description: Returns a single active equipment item.
+      operationId: getEquipment
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Equipment ID.
+          schema:
+            type: integer
+            format: int64
+            example: 1
+
+      responses:
+        '200':
+          description: Equipment found successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipmentResponse'
+
+        '400':
+          description: Invalid equipment ID format.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+        '404':
+          description: Equipment does not exist or is inactive.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/csrf:
+    get:
+      tags:
+        - Authentication
+      summary: Get a CSRF token
+      description: >
+        Keep the JSESSIONID session cookie. For each POST request, send the token
+        in the header named by headerName. Get a fresh token after login and logout.
+      operationId: getCsrfToken
+      security: []
+      responses:
+        '200':
+          description: CSRF token and header name for the current session.
+          headers:
+            Set-Cookie:
+              description: Sets JSESSIONID when the server creates a session.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new customer
+      description: >
+        Creates a CUSTOMER account. Guests can register using the session cookie
+        and CSRF token from GET /api/auth/csrf. Sign in separately after registration.
+      operationId: register
+      security:
+        - SessionCookie: []
+          CsrfToken: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+
+      responses:
+        '201':
+          description: Account created successfully. The response body is empty.
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '403':
+          $ref: '#/components/responses/InvalidCsrfToken'
+        '409':
+          description: An account with this email address already exists.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Sign in with an email address and password
+      description: >
+        Use the cookie and token from GET /api/auth/csrf. After login, keep the
+        updated cookie. Call GET /api/me to read the profile and GET /api/auth/csrf
+        before the next POST. The separate browser form at POST /login uses
+        form fields named username and password.
+      operationId: login
+      security:
+        - SessionCookie: []
+          CsrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Signed in. The response body is empty.
+          headers:
+            Set-Cookie:
+              description: Replaces the guest session ID with a new JSESSIONID.
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/InvalidInput'
+        '401':
+          description: Invalid email or password.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              example:
+                status: 401
+                detail: Invalid email or password.
+        '403':
+          $ref: '#/components/responses/InvalidCsrfToken'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Sign out of the current session
+      description: >
+        Send the signed-in session cookie and a CSRF token obtained after login.
+        Leave the request body empty. After logout, call GET /api/auth/csrf
+        before the next POST.
+      operationId: logout
+      security:
+        - SessionCookie: []
+          CsrfToken: []
+      responses:
+        '204':
+          description: The server ended the session. The response body is empty.
+          headers:
+            Set-Cookie:
+              description: Clears the JSESSIONID cookie.
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/InvalidCsrfToken'
+
+  /api/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get the signed-in user's profile
+      description: The server identifies the user from the session cookie.
+      operationId: currentUser
+      security:
+        - SessionCookie: []
+      responses:
+        '200':
+          description: The signed-in user's ID, email and role.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUserResponse'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  schemas:
+    CategoryResponse:
+      type: object
+      required:
+        - id
+        - name
+        - description
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+
+        name:
+          type: string
+          example: Speakers
+
+        description:
+          type: string
+          nullable: true
+          example: Professional audio speakers
+
+    EquipmentResponse:
+      type: object
+      required:
+        - id
+        - sku
+        - name
+        - description
+        - dailyRate
+        - currency
+        - category
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+
+        sku:
+          type: string
+          example: SPK-001
+
+        name:
+          type: string
+          example: Portable PA Speaker
+
+        description:
+          type: string
+          nullable: true
+          example: Portable speaker for small events
+
+        dailyRate:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          nullable: true
+          example: 49.00
+
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: EUR
+
+        category:
+          $ref: '#/components/schemas/CategoryResponse'
+
+    CsrfResponse:
+      type: object
+      required:
+        - headerName
+        - token
+      properties:
+        headerName:
+          type: string
+          example: X-CSRF-TOKEN
+        token:
+          type: string
+          example: example-security-token
+
+    RegistrationRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: The server trims spaces and stores the email in lowercase.
+          example: customer@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          writeOnly: true
+          description: Must not be blank and must fit within 72 UTF-8 bytes.
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          pattern: '\S'
+          description: Email address used at registration.
+          example: customer@example.com
+        password:
+          type: string
+          format: password
+          pattern: '\S'
+          writeOnly: true
+          description: The account password. It must not be blank.
+
+    CurrentUserResponse:
+      type: object
+      required:
+        - id
+        - email
+        - role
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        email:
+          type: string
+          format: email
+          example: customer@example.com
+        role:
+          type: string
+          enum: [CUSTOMER, ADMIN]
+          example: CUSTOMER
+
+    ProblemDetail:
+      type: object
+      required:
+        - status
+        - detail
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          description: Validation messages for invalid registration or login fields.
+          items:
+            type: string
+
+  responses:
+    InvalidInput:
+      description: Malformed JSON or invalid email or password fields.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    SignInRequired:
+      description: The user is a guest, the session expired or the account no longer exists.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    InvalidCsrfToken:
+      description: >
+        The CSRF token is missing, invalid or belongs to another session.
+        Get a fresh token with the current cookie before retrying.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    ServerError:
+      description: The server could not complete the request.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: The server issues this HttpOnly cookie for guest and signed-in sessions.
+    CsrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+      description: Send the token from GET /api/auth/csrf with the matching session cookie.
