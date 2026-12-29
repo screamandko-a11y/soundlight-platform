@@ -1,0 +1,184 @@
+* { box-sizing: border-box }
+:root {
+  font-family: 'DM Sans Variable', sans-serif;
+  color: #17171e;
+  --accent: #6a40ee;
+  --line: #e4e4e9;
+  --muted: #656572;
+  --surface: #f5f5f7;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+body, h1, h2, h3, p { margin: 0 }
+body:has(dialog[open]) { overflow: hidden }
+a, button, select, input { color: inherit; font: inherit }
+a { text-decoration: none }
+button, select, summary { cursor: pointer }
+button, a, .actions, .carousel, .dots, .toolbar, .categories, .location, .search, .sort, .pricing, nav, header, .catalog-title, footer, .panel-title, .row, .quantity, .total, .choices {
+  display: flex;
+  align-items: center;
+}
+button { background: transparent; padding: 0; border: 0; justify-content: center; transition: background .2s, color .2s, transform .2s }
+button:active { transform: scale(.97) }
+svg { flex-shrink: 0; stroke-width: 1.8 }
+:focus-visible, .search:focus-within, .sort:focus-within { outline: 3px solid #a68aff; outline-offset: 3px }
+.wrap { width: min(90%, 1360px); margin: 0 auto }
+header, .pricing, .toolbar, .catalog-title, footer, .panel-title, .total { justify-content: space-between }
+header { height: 82px; position: relative }
+.brand { font-size: 30px; letter-spacing: -1.65px; font-weight: 1000; gap: 7px; line-height: 1 }
+.brand img { width: 38px }
+header nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 38px; height: 100% }
+nav { font-size: 15px; font-weight: 550; white-space: nowrap }
+nav a { position: relative }
+header nav a::after { position: absolute; bottom: -9px; content: ''; height: 2px; left: 0; right: 0; background: var(--accent) }
+nav > :hover, .saved:hover, .favorite:hover, .favorite[aria-pressed=true] { color: var(--accent) }
+.actions { gap: 24px }
+.saved { position: relative }
+.saved span, .pill b {
+  font-size: 12px; font-weight: 700; min-width: 21px; padding: 0 5px;
+  line-height: 21px; background: #815afb; color: white; border-radius: 20px;
+}
+.saved span { position: absolute; top: -9px; right: -12px }
+.menu { display: none }
+.pill { border-radius: 30px; gap: 9px; height: 44px; padding: 0 19px; font-size: 14px; font-weight: 600; white-space: nowrap }
+.dark, .add { background: #18181f; color: white }
+.actions .dark { padding-right: 13px }
+.dark:hover, .add:hover { background: var(--accent) }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; background: #100e20;
+  color: white; border-radius: 24px; height: clamp(322px, 26vw, 390px); display: flex; align-items: center;
+}
+.hero > img { position: absolute; z-index: -3; right: 0; top: 0; width: 81%; height: 100%; object-fit: cover; object-position: 50% 69% }
+.stage > img { filter: hue-rotate(63deg) saturate(1.15) contrast(1.15) }
+.stage::before { content: ''; position: absolute; inset: 0; background: #6b32f3; mix-blend-mode: color; opacity: .53; z-index: -2 }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #100e20 8%, #100e20fc 19%, #130d2cbd 36%, #1c093c22 67%, transparent), linear-gradient(0deg,#08051c70, transparent 30%) }
+.copy { padding-left: 5%; width: 100% }
+.location { gap: 7px; font-weight: 650; font-size: 12px; text-transform: uppercase; letter-spacing: 1.65px }
+.location svg, h1 span { color: #ac90ff }
+h1 { font-size: clamp(54px, 4.65vw, 73px); font-weight: 685; letter-spacing: -.055em; line-height: 1.02; margin: 19px 0 29px }
+.copy button { background: white; color: #17171e; height: 47px; font-size: 15px; padding: 0 21px }
+.copy button:hover, .circle:hover { background: #ece7ff }
+.copy button svg:first-child { color: var(--accent); fill: #d7ceff }
+.copy button svg:last-child { margin-left: 6px }
+.carousel { position: absolute; bottom: 26px; right: 30px; gap: 9px }
+.circle { border-radius: 50%; width: 39px; height: 39px; flex-shrink: 0 }
+.carousel .circle { background: #17132733; backdrop-filter: blur(10px); border: 1px solid #ffffff99; width: 42px; height: 42px }
+.carousel .circle:hover { background: #ffffff40 }
+.carousel svg { width: 20px }
+.dots { margin-right: 12px }
+.dots button { padding: 12px 4px }
+.dots button::after { content: ''; background: #ffffff80; height: 6px; width: 6px; border-radius: 6px }
+.dots button[aria-pressed=true]::after { background: white; width: 23px }
+#equipment { padding: 40px 0 64px }
+h2 { font-size: clamp(31px, 2.55vw, 40px); letter-spacing: -.05em; font-weight: 710; line-height: 1.15 }
+.search { border: 1px solid var(--line); color: var(--muted); border-radius: 28px; padding: 0 17px; height: 45px; width: clamp(285px, 24vw, 365px); gap: 10px }
+.search input { font-size: 15px; padding: 0; border: none; outline: none; width: 100%; min-width: 0; color: #17171e }
+.toolbar { margin: 23px 0 25px; gap: 12px }
+.categories, .choices { gap: 9px }
+.categories .pill, .choices .pill { font-weight: 530; height: 41px; padding: 0 17px; border: 1px solid var(--line) }
+.categories button:hover, .choices button:hover { background: var(--surface) }
+.categories .pill[aria-pressed=true], .choices .pill[aria-pressed=true] { background: #ede8ff; color: #5b30db; border-color: #ede8ff; font-weight: 660 }
+.sort { position: relative; gap: 9px; font-size: 14px; font-weight: 560; white-space: nowrap; padding: 10px 0 }
+.sort select { opacity: 0; position: absolute; inset: 0; width: 100% }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 21px }
+article, .photo { position: relative }
+.details { display: block; width: 100%; text-align: left }
+.photo { background: var(--surface); border-radius: 18px; aspect-ratio: 1.18; overflow: hidden; display: grid; place-items: center }
+.product-photo { mix-blend-mode: multiply; object-fit: contain }
+.photo .product-photo { position: absolute; width: 100%; height: 116%; transition: transform .35s }
+.details:hover .product-photo { transform: scale(1.05) }
+.favorite { background: white; border: 1px solid #00000006 }
+article > .favorite, .photo .favorite { position: absolute; top: 14px; right: 14px }
+.details strong, .details span { display: block }
+.details strong { font-size: 20px; margin: 17px 0 3px; font-weight: 690; letter-spacing: -.035em }
+.details span, .pricing, small, footer { font-size: 14px; color: var(--muted) }
+.pricing { margin-top: 12px }
+.pricing strong { color: #17171e; font-weight: 700; font-size: 21px; letter-spacing: -.03em }
+.empty { padding: 50px 0; text-align: center }
+.empty button { margin: 18px auto }
+footer { border-top: 1px solid var(--line); padding: 30px 0 }
+dialog { border: 0; border-radius: 24px; width: min(93%, 485px); padding: 0; color: inherit; max-height: 90dvh }
+dialog::backdrop { background: #0c081e85; backdrop-filter: blur(5px) }
+.panel { padding: 28px }
+.panel-title { margin-bottom: 22px; gap: 12px }
+.panel-title .circle, .row .favorite { background: var(--surface) }
+.panel-title .circle:hover { background: #ebe6ff }
+.panel h2 { font-size: 27px }
+.panel h3 { margin: 20px 0 8px; letter-spacing: -.025em }
+.panel p { line-height: 1.55; color: var(--muted); margin: 12px 0 20px }
+.panel .photo { aspect-ratio: 1.6 }
+.panel nav { flex-direction: column; gap: 24px; padding: 16px }
+.choices { flex-wrap: wrap }
+.choices .pill { padding: 0 12px; height: 36px }
+.row, details { padding: 15px 0; border-top: 1px solid var(--line) }
+.row > button:first-child { text-align: left; gap: 14px; flex: 1; justify-content: start; font-weight: 650 }
+.row > button:first-child:hover { color: var(--accent) }
+.row span { flex: 1 }
+.row img { width: 62px; height: 62px }
+.row small { display: block; font-weight: 450; margin-top: 4px }
+.quantity { border: 1px solid var(--line); border-radius: 22px; gap: 4px }
+.quantity button { width: 32px; height: 34px }
+summary { font-weight: 650 }
+@media (max-width: 1100px) {
+  .wrap { width: 93% }
+  .categories { overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px }
+  .categories .pill { padding: 0 12px; gap: 6px }
+  .grid { gap: 28px 16px }
+  header nav { gap: 22px }
+  .photo { aspect-ratio: 1 }
+}
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .menu { display: flex }
+  header nav { display: none }
+  header { height: 72px }
+  .actions { gap: 19px }
+  .hero { height: 308px }
+  .copy { padding-left: 32px }
+  h1 { font-size: 48px }
+  .toolbar { position: relative }
+  .sort span, .sort svg:last-of-type { display: none }
+  .sort { border: 1px solid var(--line); border-radius: 50%; padding: 11px }
+}
+@media (max-width: 650px) {
+  .wrap { width: calc(100% - 32px) }
+  header { height: 65px }
+  .brand { font-size: 23px; gap: 4px; letter-spacing: -1px }
+  .brand img { width: 29px }
+  .actions .dark { padding: 0 10px; height: 36px; gap: 7px }
+  .actions .dark span { display: none }
+  .hero { border-radius: 18px; height: 315px }
+  .hero > img { width: 100%; object-position: 54% 60% }
+  .hero::after { background: linear-gradient(105deg, #100e20ed 0%, #100c21ad 52%, transparent 95%), linear-gradient(0deg,#09051c8a,transparent 65%) }
+  .copy { padding: 0 21px 38px }
+  h1 { font-size: clamp(29px, 9.3vw, 45px); margin: 16px 0 23px }
+  .location { font-size: 10px }
+  .copy button { height: 42px; font-size: 14px; padding: 0 15px }
+  .carousel { bottom: 14px; right: 15px }
+  .carousel .circle { width: 34px; height: 34px }
+  .carousel svg { width: 17px }
+  .dots { margin-right: 4px }
+  #equipment { padding: 29px 0 37px; position: relative }
+  h2 { font-size: 27px }
+  .catalog-title { display: block }
+  .search { margin-top: 17px; width: calc(100% - 54px); height: 42px }
+  .toolbar { position: static; margin: 15px 0 17px }
+  .sort { position: absolute; top: 77px; right: 0; padding: 11px }
+  .categories { gap: 7px; margin-right: -16px; padding-right: 16px }
+  .categories .pill { height: 37px; font-size: 13px; padding: 0 13px }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 23px 12px }
+  .photo { border-radius: 14px; aspect-ratio: .94 }
+  article > .favorite { top: 7px; right: 7px; width: 32px; height: 32px }
+  article > .favorite svg { width: 17px }
+  .details strong { font-size: 16px; margin-top: 11px }
+  .pricing, .details span, footer, .row small { font-size: 12px }
+  article { display: flex; flex-direction: column }
+  article .pricing { margin-top: auto; padding-top: 9px }
+  .pricing strong { font-size: 17px }
+  .add { width: 33px; height: 33px }
+  footer { flex-direction: column; gap: 6px }
+  .panel { padding: 20px }
+  .row img { width: 40px; height: 44px }
+  .row > button:first-child { gap: 7px; font-size: 14px }
+  .panel .pill { padding: 0 12px; font-size: 13px }
+}
