@@ -237,13 +237,15 @@ The original backend milestones remain in order. **Phases 1–10 build permanent
 
 ### Phase 3 — Complete equipment catalog, API and temporary page (original estimate: 10–15 hours)
 
-- [ ] Reuse existing Category/Equipment entities, repositories, DTOs, service and REST controller where sound.
-- [ ] Complete `GET /api/equipment`, `GET /api/equipment/{id}` and category filtering. Return 404 for missing/inactive products. Keep public routes read-only.
-- [ ] Add a **temporary** `GET /equipment` Thymeleaf page controller and `templates/equipment.html`, both using the existing `EquipmentService`.
-- [ ] Permit public `GET /equipment` in Spring Security; set the temporary post-login redirect to an HTML page, not `/api/equipment` JSON.
-- [ ] Add repository, controller and security tests; consider pagination as the catalog grows.
+- [x] Reuse existing Category/Equipment entities, repositories, DTOs, service and REST controller where sound.
+- [x] Complete `GET /api/equipment`, `GET /api/equipment/{id}` and category filtering. Return 404 for missing/inactive products. Keep public routes read-only.
+- [x] Add a **temporary** `GET /equipment` Thymeleaf page controller and `templates/equipment.html`, both using the existing `EquipmentService`.
+- [x] Permit public `GET /equipment` in Spring Security and use `/equipment` as the default destination after login.
+- [x] Add repository, controller and security tests. Revisit pagination as the catalog grows.
 
 **Pass when:** API and Thymeleaf show the same active speaker, the API works after restarting the application, and category filtering excludes unrelated products.
+
+Verified on 29 December 2026 with a temporary PostgreSQL database. The packaged app returned the same catalog before and after restart. The Speakers filter returned only the active speaker (`SPK-001`).
 
 ### Phase 4 — Accounts, registration, sessions and roles (original estimate: 15–25 hours)
 

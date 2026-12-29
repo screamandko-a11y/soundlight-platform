@@ -32,6 +32,12 @@ Open `http://127.0.0.1:8080` with one of these paths.
 
 ## Tests and roadmap
 
-Run the registration and account lookup unit tests with `.\mvnw.cmd test` in PowerShell. These tests run without PostgreSQL.
+Start Docker Desktop and run `.\mvnw.cmd test` in PowerShell. Testcontainers starts a temporary PostgreSQL database for the catalog tests. Flyway creates the tables and the tests load sample equipment from `src/test/resources/catalog.sql`. You can leave the Compose database stopped. The tests do not need your `.env` file.
+
+To run only the controller and account tests without Docker, use the following command.
+
+```powershell
+.\mvnw.cmd test "-Dtest=EquipmentControllerTest,RegistrationServiceTest,CompanyUserDetailServiceTest"
+```
 
 The current pages use Thymeleaf. [PLAN.md](PLAN.md) describes the move to a separate React, TypeScript, and Vite frontend that calls the Spring Boot API.
