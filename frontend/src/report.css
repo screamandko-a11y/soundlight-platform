@@ -1,0 +1,138 @@
+.report { max-width: 1180px; --ink: #17142a }
+.report button:disabled { opacity: .48; cursor: default }
+.report-actions, .report-actions a, .eyebrow, .steps, .tip, .filters, .live-detail > div,
+.auth-buttons, .account-form h3, .evidence, .report footer span, .preview-label {
+  display: flex; gap: 9px; align-items: center;
+}
+.report-actions { gap: 28px; font-size: 15px; font-weight: 600 }
+.report-actions a { gap: 4px }
+.report-actions a:hover, .live-detail > button, .guest-test, .auth-buttons button[type=button] { color: #5c36cc }
+.paper-only { display: none }
+.report-banner {
+  border-radius: 23px; padding: 38px 44px; color: white; background:
+    linear-gradient(90deg, #151026 4%, #180e35f5 34%, #25094ba8 59%, #3b117736),
+    url('/images/crowd.jpg') center 61% / cover;
+}
+.eyebrow { font-size: 12px; font-weight: 750; letter-spacing: 1.65px; text-transform: uppercase; color: #714ae3 }
+.report-banner .eyebrow, aside .eyebrow { color: #cabbff }
+.report-banner h1 { font-size: clamp(36px, 4vw, 58px); margin: 15px 0 12px }
+.report-banner p { font-size: 18px; line-height: 1.48; max-width: 620px; color: #f0edff }
+.interactive { margin: 30px 0 52px }
+.steps { gap: 30px; border-bottom: 1px solid var(--line); margin-bottom: 20px }
+.steps button { padding: 10px 0 16px; border-bottom: 3px solid transparent; font-size: 17px; font-weight: 600; gap: 9px; color: #626072 }
+.steps button[aria-pressed=true] { border-color: var(--accent); color: #5c36cc }
+.walkthrough { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(325px, 1fr); gap: 20px }
+.demo-window, .report aside, .plan-cards > div { padding: 28px; border-radius: 21px }
+.demo-window { border: 1px solid var(--line); min-width: 0 }
+.demo-window .eyebrow { margin-bottom: 22px }
+.report aside { background: linear-gradient(135deg,#211843,#130f27); color: white; display: flex; flex-direction: column; align-items: flex-start }
+.report aside h3 { margin: 22px 0; font-size: clamp(21px,1.7vw,26px); line-height: 1.23; letter-spacing: -.025em; font-weight: 600 }
+.report aside b { font-size: 15px }
+.report aside p, .tip { font-size: 15px; line-height: 1.45; color: #e1dcf0; margin-top: 6px }
+.tip { padding: 17px 0 23px; margin-top: auto; align-items: flex-start }
+.tip svg { margin-top: 3px; color: #b7a2ff }
+.report aside .pill { background: white; color: var(--ink) }
+.report aside .pill:hover { background: #e9e3ff }
+.filters { flex-wrap: wrap; gap: 6px; margin-bottom: 10px }
+.filters button { padding: 8px 13px; border-radius: 24px; font-size: 14px; background: var(--surface); font-weight: 550 }
+.filters button[aria-pressed=true] { background: #ede7ff; color: #5a33d4 }
+.live-items { max-height: 304px; overflow-y: auto; scrollbar-width: thin }
+.live-item { width: 100%; text-align: left; min-height: 76px; gap: 14px; padding: 9px 10px 9px 0; font-weight: 625 }
+.live-item + .live-item { border-top: 1px solid var(--line) }
+.live-item:hover, .filters button:hover { background: #faf8ff; color: #5127c9 }
+.live-item:focus-visible { outline-offset: -3px }
+.live-item span:nth-child(2) { flex: 1 }
+.live-item small { display: block; font-weight: 440; margin-top: 3px }
+.live-item b { font-size: 15px; font-weight: 650 }
+.illustration { display: grid; place-items: center; width: 54px; aspect-ratio: 1; background: var(--surface); border-radius: 12px; color: #7556cd; flex-shrink: 0 }
+.illustration img { width: 100%; mix-blend-mode: multiply }
+.live-detail > button, .guest-test { gap: 7px; font-size: 15px; font-weight: 620 }
+.live-detail > div { gap: 26px; padding: 27px 0 }
+.live-detail .illustration { width: 35% }
+.live-detail h3 { font-size: 27px; letter-spacing: -.04em; margin: 6px 0 12px }
+.live-detail b { font-size: 20px }
+.live-detail p, .account-form p { line-height: 1.5; color: #575364; margin: 10px 0 }
+.account-form { max-width: 480px; overflow-wrap: anywhere }
+.account-form h3 { font-size: 23px; letter-spacing: -.03em }
+.account-form label { display: block; margin: 14px 0 8px; font-size: 14px; font-weight: 600 }
+.account-form input { display: block; width: 100%; font-size: 16px; border: 1px solid #d5d3de; padding: 11px; border-radius: 10px; margin-top: 5px }
+.auth-buttons { margin: 18px 0; gap: 20px; font-size: 15px; font-weight: 600 }
+.guest-test { border-top: 1px solid var(--line); width: 100%; padding-top: 16px; justify-content: flex-start }
+.report [role=alert] { color: #a12036 }
+.report [role=alert] button { margin-top: 18px }
+.account-form [role=status] { color: #146747; font-weight: 600 }
+.shop .walkthrough { display: block }
+.shop .live-items { max-height: none }
+.shop .account-form { margin: 0 auto }
+.summary { margin-bottom: 44px }
+.summary h2 { font-size: 32px; margin: 25px 0 20px }
+.summary-grid, .summary-grid > div { display: grid; grid-template-columns: 21% 37% 42% }
+.summary-grid > div { grid-column: 1/-1; border-bottom: 1px solid var(--line) }
+.summary-grid strong { color: #5633ba; background: #f1edff }
+.summary-grid strong:first-child { border-radius: 12px 0 0 12px }
+.summary-grid strong:nth-child(3) { border-radius: 0 12px 12px 0 }
+.summary-grid strong, .summary-grid b, .summary-grid p { padding: 16px }
+.summary p { line-height: 1.52; color: #535262 }
+.evidence { margin: 20px 0 42px; gap: 12px; color: #167856 }
+.evidence b { color: #15583f }
+.plan-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.plan-cards > div { background: #f6f5fa }
+.plan-cards h3 { margin-bottom: 8px }
+.scope { margin: 18px 0; font-size: 15px }
+.preview-label { justify-content: center; padding: 10px; border-radius: 12px; background: #f1edff; color: #5633ba; font-size: 14px; font-weight: 600; margin-bottom: 12px }
+@media screen and (max-width: 920px) {
+  .walkthrough { grid-template-columns: 1fr }
+  .report-actions { gap: 16px }
+  .report-banner { padding: 32px }
+  .steps { gap: 17px }
+  .steps button { font-size: 15px }
+}
+@media screen and (max-width: 680px) {
+  .report header { height: auto; align-items: flex-start; padding: 18px 0; flex-direction: column; gap: 14px }
+  .report-actions { font-size: 14px; gap: 13px; flex-wrap: wrap }
+  .report-actions .pill { position: absolute; right: 0; top: 12px; height: 35px; font-size: 13px; padding: 0 12px }
+  .report-banner, .demo-window, .report aside, .plan-cards > div { padding: 20px; border-radius: 16px }
+  .report-banner { background-position: left }
+  .eyebrow { font-size: 10px; letter-spacing: 1.1px }
+  .report-banner p, .summary p { font-size: 15px }
+  .interactive { margin: 14px 0 32px }
+  .steps { gap: 6px; margin-bottom: 12px }
+  .steps button { flex: 1; flex-direction: column; padding: 9px 1px; font-size: 13px; min-height: 79px }
+  .filters button { font-size: 13px; padding: 7px 10px }
+  .live-item { gap: 8px; font-size: 14px; padding-right: 0 }
+  .live-item b, .live-item small { font-size: 12px }
+  .live-item b { max-width: 78px }
+  .live-item > svg { display: none }
+  .illustration { width: 36px }
+  .live-detail > div { flex-direction: column; gap: 12px }
+  .live-detail .illustration { width: 53% }
+  .live-detail h3 { font-size: 21px }
+  .auth-buttons { gap: 12px; flex-wrap: wrap }
+  .plan-cards, .summary-grid, .summary-grid > div { display: block }
+  .summary h2 { font-size: 27px }
+  .summary-grid strong { display: none }
+  .summary-grid b, .summary-grid p { display: block; padding: 0 0 10px }
+  .summary-grid > div { margin-bottom: 16px }
+  .summary-grid p:nth-child(2)::before { content: 'Customer · '; color: #5a33d4; font-weight: 650 }
+  .summary-grid p:last-child::before { content: 'Elker · '; color: #5a33d4; font-weight: 650 }
+  .plan-cards > div + div { margin-top: 12px }
+}
+@page { size: A4; margin: 14mm 15mm }
+@media print {
+  .report { width: 100%; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  .interactive, .report-actions, .report-banner .eyebrow { display: none }
+  .paper-only { display: inline; font-size: 13px; color: #656272 }
+  .report header { height: auto; margin-bottom: 21px }
+  .report-banner { padding: 25px 26px; background: #1b1534 }
+  .report-banner h1 { font-size: 37px; margin: 0 0 10px }
+  .report-banner p { font-size: 16px }
+  .summary { font-size: 14px; margin-bottom: 20px }
+  .summary h2 { font-size: 25px; margin: 23px 0 12px }
+  .summary p { line-height: 1.4 }
+  .summary-grid strong, .summary-grid b, .summary-grid p { padding: 10px }
+  .evidence { margin: 16px 0 }
+  .plan-cards > div { padding: 16px; border-radius: 12px }
+  .plan-cards h3 { font-size: 15px }
+  .scope { font-size: 13px }
+  .report footer { padding: 12px 0; font-size: 12px }
+}

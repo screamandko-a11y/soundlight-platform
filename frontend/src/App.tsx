@@ -88,11 +88,12 @@ export default function App() {
     <a href="#equipment" onClick={() => setView(null)}>Equipment</a>
     <button onClick={() => setView('How it works')}>How it works</button>
     <button onClick={() => setView('FAQ')}>FAQ</button>
+    <a href="#report">Project report</a>
   </>
 
   return <>
     <header className="wrap">
-      <a className="brand" href="#" aria-label="Elker home"><img src="/mark.svg" alt="" />ELKER</a>
+      <a className="brand" href="#preview" aria-label="Elker home"><img src="/mark.svg" alt="" />ELKER</a>
       <nav>{links}</nav>
       <div className="actions">
         <button className="saved" aria-label={'Favorites, ' + saved.length} onClick={() => setView('Favorites')}>
@@ -105,6 +106,7 @@ export default function App() {
       </div>
     </header>
     <main className="wrap">
+      <a className="preview-label" href="#report">Design preview · Sample data · Return to project report <ArrowUpRight size={16}/></a>
       <section className={'hero ' + hero.image} aria-label="Rental highlights">
         <img key={hero.image} src={'/images/' + hero.image + '.jpg'} alt="" />
         <div className="copy" aria-live="polite">

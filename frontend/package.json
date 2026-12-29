@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test catalog.test.mjs",
+    "test": "node --test catalog.test.mjs api.test.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
