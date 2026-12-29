@@ -57,6 +57,8 @@ API errors include `status` and `detail`. Invalid input returns `400`, incorrect
 
 Start Docker Desktop and run `.\mvnw.cmd test` in PowerShell. Testcontainers starts temporary PostgreSQL databases for catalog, account and session tests. Flyway creates the tables and the catalog tests load sample equipment from `src/test/resources/catalog.sql`. The session tests use a local HTTP server on a random port and a test-only admin account. You can leave the Compose database stopped. The tests do not need your `.env` file.
 
+Run `.\mvnw.cmd clean verify` for a fresh build and the full test suite. `OpenApiContractTest` checks the structure and internal references in [docs/api.yaml](docs/api.yaml) and compares the documented HTTP methods and paths with the Spring MVC routes. It includes `POST /api/auth/logout` separately because Spring Security handles logout. When adding an API route, update the OpenAPI document in the same change.
+
 To run only the equipment controller and account unit tests without Docker, use the following command.
 
 ```powershell

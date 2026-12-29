@@ -41,6 +41,11 @@ class SessionIntegrationTest {
             return "OK";
         }
 
+        @GetMapping(value = "/admin/check", produces = "text/html")
+        public String adminPage() {
+            return "<h1>Staff</h1>";
+        }
+
         @PostMapping("/api/test/short-session")
         public void expireAfterOneSecond(HttpSession session) {
             session.setMaxInactiveInterval(1);
@@ -124,6 +129,43 @@ class SessionIntegrationTest {
     }
 
     @Test
+    void logoutWithoutCsrfReturnsForbidden() throws Exception {
+        assertThat(login("customer@example.test", "session-test-password", csrfToken()).statusCode()).isEqualTo(200);
+        assertThat(post("/api/auth/logout", "", null).statusCode()).isEqualTo(403);
+        assertThat(get("/api/me").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void csrfTokenCannotBeUsedInAnotherSession() throws Exception {
+        String firstToken = csrfToken();
+        String firstSession = sessionId();
+
+        cookies.getCookieStore().removeAll();
+        String secondToken = csrfToken();
+        assertThat(sessionId()).isNotEqualTo(firstSession);
+
+        assertThat(login("customer@example.test", "session-test-password", firstToken).statusCode()).isEqualTo(403);
+        assertThat(get("/api/me").statusCode()).isEqualTo(401);
+        assertThat(login("customer@example.test", "session-test-password", secondToken).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void customerCannotOpenAdminPage() throws Exception {
+        assertThat(login("customer@example.test", "session-test-password", csrfToken()).statusCode()).isEqualTo(200);
+        assertThat(get("/admin/check").statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void loginRejectsMissingPassword() throws Exception {
+        HttpResponse<String> result = post("/api/auth/login", """
+                {"email":"customer@example.test"}
+                """, csrfToken());
+        assertThat(result.statusCode()).isEqualTo(400);
+        assertThat(mapper.readTree(result.body()).get("errors").get(0).asString()).isEqualTo("Enter your password.");
+        assertThat(get("/api/me").statusCode()).isEqualTo(401);
+    }
+
+    @Test
     void onlyAdminCanOpenStaffRoutes() throws Exception {
         assertThat(get("/api/admin/check").statusCode()).isEqualTo(401);
         assertThat(login("customer@example.test", "session-test-password", csrfToken()).statusCode()).isEqualTo(200);
@@ -131,6 +173,7 @@ class SessionIntegrationTest {
         assertThat(post("/api/auth/logout", "", csrfToken()).statusCode()).isEqualTo(204);
         assertThat(login("admin@example.test", "session-test-password", csrfToken()).statusCode()).isEqualTo(200);
         assertThat(get("/api/admin/check").statusCode()).isEqualTo(200);
+        assertThat(get("/admin/check").statusCode()).isEqualTo(200);
     }
 
     private String csrfToken() throws Exception {

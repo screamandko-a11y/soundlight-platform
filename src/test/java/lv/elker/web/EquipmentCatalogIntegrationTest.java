@@ -55,6 +55,24 @@ class EquipmentCatalogIntegrationTest {
     }
 
     @Test
+    void unknownCategoryReturnsEmptyList() throws Exception {
+        mockMvc.perform(get("/api/equipment").param("categoryId", "999999"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    @Transactional
+    @Sql(statements = "DELETE FROM equipment WHERE id IN (101, 102, 103)")
+    void emptyCatalogReturnsEmptyList() throws Exception {
+        // Spring rolls back the removal of the three catalog.sql rows after this test.
+        assertThat(repository.count()).isZero();
+        mockMvc.perform(get("/api/equipment"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
     void guestSeesTheSameActiveItemsOnThePageAndInTheApi() throws Exception {
         mockMvc.perform(get("/api/equipment"))
                 .andExpect(status().isOk())

@@ -5,6 +5,7 @@ import lv.elker.web.repository.user.UserAccountRepository;
 import lv.elker.web.repository.user.UserRole;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,8 +16,11 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.charset.StandardCharsets;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -125,6 +129,49 @@ class AccountIntegrationTest {
     }
 
     @Test
+    void registrationRejectsBlankEmail() throws Exception {
+        assertRegistrationError("""
+                {"email":"   ","password":"test-passphrase"}
+                """, "Enter your email address.");
+    }
+
+    @Test
+    void registrationRejectsMissingPassword() throws Exception {
+        assertRegistrationError("""
+                {"email":"missing-password@example.test"}
+                """, "Enter a password.");
+    }
+
+    @Test
+    void registrationRejectsEmailOver254Characters() throws Exception {
+        // Keep each domain label within 63 characters to test the overall length limit.
+        String email = "a".repeat(64) + "@" + ("b".repeat(63) + ".").repeat(2) + "c".repeat(57) + ".test";
+        assertThat(email).hasSize(255);
+        assertRegistrationError("""
+                {"email":"%s","password":"test-passphrase"}
+                """.formatted(email), "Email must be at most 254 characters.");
+    }
+
+    private void assertRegistrationError(String body, String message) throws Exception {
+        long before = accounts.count();
+        mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors", hasItem(message)));
+        assertThat(accounts.count()).isEqualTo(before);
+    }
+
+    @Test
+    void registrationRejectsInvalidJson() throws Exception {
+        long before = accounts.count();
+        mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Send a JSON object with an email and a password."));
+        assertThat(accounts.count()).isEqualTo(before);
+    }
+
+    @Test
     void registrationAcceptsEightCharacterPassword() throws Exception {
         mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -147,6 +194,45 @@ class AccountIntegrationTest {
                 .andExpect(jsonPath("$.errors[0]").value("Password must be at least 8 characters."));
 
         assertThat(accounts.findByEmailIgnoreCase("seven@example.test")).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "a, 72, valid72@example.test",
+            "ā, 36, valid72utf8@example.test"
+    })
+    void registrationAccepts72BytePassword(String character, int count, String email) throws Exception {
+        String password = character.repeat(count);
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(72);
+
+        mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"%s","password":"%s"}
+                                """.formatted(email, password)))
+                .andExpect(status().isCreated());
+
+        assertThat(accounts.findByEmailIgnoreCase(email)).isPresent();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "a, 73, 73, invalid73@example.test",
+            "ā, 37, 74, invalid74@example.test"
+    })
+    void registrationRejectsPasswordsOver72Bytes(String character, int count, int bytes, String email) throws Exception {
+        String password = character.repeat(count);
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(bytes);
+
+        mockMvc.perform(post("/api/auth/register").with(csrf().asHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"%s","password":"%s"}
+                                """.formatted(email, password)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value("Password must fit within 72 bytes."));
+
+        assertThat(accounts.findByEmailIgnoreCase(email)).isEmpty();
     }
 
     @Test

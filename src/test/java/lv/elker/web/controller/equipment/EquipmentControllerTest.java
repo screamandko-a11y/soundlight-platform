@@ -22,6 +22,7 @@ import java.util.Optional;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -70,6 +71,24 @@ public class EquipmentControllerTest {
                 .andExpect(jsonPath("$[0].category.id").value(1));
 
         verify(equipmentService).listEquipment(1L);
+    }
+
+    @Test
+    void invalidEquipmentIdReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/equipment/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(equipmentService);
+    }
+
+    @Test
+    void invalidCategoryIdReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/equipment").param("categoryId", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(equipmentService);
     }
 
     @Test
